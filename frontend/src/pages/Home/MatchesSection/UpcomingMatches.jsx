@@ -12,7 +12,7 @@ function UpComingMatches() {
 
   const fetchUpcomingMatches = async () => {
     try {
-      
+
       const response = await api.get('/public/matches?limit=8');
 
       setMatches(response.data.matches);
@@ -28,12 +28,11 @@ function UpComingMatches() {
 
   useEffect(() => {
     fetchUpcomingMatches();
-  },[]);
+  }, []);
 
   if (loading) {
-    return <p>Loading Upcoming Matches...</p>;
+    return <SkeletonLoader variant="match" count={8} />;
   }
-
   if (error) {
     return <p>{error}</p>;
   }
@@ -43,37 +42,37 @@ function UpComingMatches() {
   }
 
 
-    return(
-      <div className='matches-section'>
-        <div className='title'>
-           <h2>UPCOMING MATCHES</h2>
-        </div>
-        <div className='match-container'>
-          {matches.map(match => {
-            return(
-               <div key={match.id} className='match-card'>
-             <div className='teams'>
-               <img src={match.homeImage} />
-               <h2>{match.homeTeam}</h2>
-               <p>VS</p>
-               <h2>{match.awayTeam}</h2>
-               <img src={match.awayImage} />
-             </div>
-             <div className='match-date'>
-                <h2>{formatMatchDate(match.matchDate)}</h2>
-             </div>
-             <div className='match-type'>
-               <h2>{match.competition}</h2>
-             </div>
-             <div className='match-type'>
-               <h2>{match.venue}</h2>
-             </div>
-           </div>
-            )
-          })}
-        </div>
+  return (
+    <div className='matches-section'>
+      <div className='title'>
+        <h2>UPCOMING MATCHES</h2>
       </div>
-    );
+      <div className='match-container'>
+        {matches.map(match => {
+          return (
+            <div key={match.id} className='match-card'>
+              <div className='teams'>
+                <img src={match.homeImage} />
+                <h2>{match.homeTeam}</h2>
+                <p>VS</p>
+                <h2>{match.awayTeam}</h2>
+                <img src={match.awayImage} />
+              </div>
+              <div className='match-date'>
+                <h2>{formatMatchDate(match.matchDate)}</h2>
+              </div>
+              <div className='match-type'>
+                <h2>{match.competition}</h2>
+              </div>
+              <div className='match-type'>
+                <h2>{match.venue}</h2>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  );
 }
 
 export default UpComingMatches

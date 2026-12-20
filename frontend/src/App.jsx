@@ -41,10 +41,11 @@ function App() {
   location.pathname.startsWith("/player-dashboard");
 
   return (
-    <>
+    <div className='app-container'>
     <ScrollToTop />
       {!isDashboard && location.pathname !== "/login" && <Header />}
-      <Routes>
+      <main className='app-main'>
+        <Routes>
         <Route index element={<HomePage />} />
         <Route path='/about' element={<AboutPage />} />
         <Route path='/players' element={<PlayersPage />} />
@@ -111,9 +112,11 @@ function App() {
           <Route path="postponed-matches" element={<PostponedMatches />} />
         </Route>
       </Routes>
+      </main>
+      
       {!isDashboard && location.pathname !== "/login" && <Footer />}
 
-    </>
+    </div>
   );
 }
 

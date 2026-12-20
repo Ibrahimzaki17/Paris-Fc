@@ -29,7 +29,7 @@ function CompletedMatches() {
   }, []);
 
   if (loading) {
-    return <p>Loading completed matches...</p>;
+    return <SkeletonLoader variant="match" count={8} />;
   }
 
   if (error) {

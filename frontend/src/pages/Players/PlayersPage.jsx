@@ -2,6 +2,7 @@ import "./PlayersPage.css";
 import api from "../../api/axios";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
 
 
 function PlayersPage() {
@@ -31,8 +32,8 @@ function PlayersPage() {
   }, [])
 
   if (loading) {
-    return <p>Loading players...</p>;
-  }
+  return <SkeletonLoader variant="players-page" />;
+}
 
   if (error) {
     return <p>{error}</p>;
