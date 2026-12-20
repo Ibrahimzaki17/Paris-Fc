@@ -32,8 +32,8 @@ function PlayersPage() {
   }, [])
 
   if (loading) {
-  return <SkeletonLoader variant="players-page" />;
-}
+    return <SkeletonLoader variant="players-page" />;
+  }
 
   if (error) {
     return <p>{error}</p>;
@@ -91,13 +91,13 @@ function PlayersPage() {
                   </div>
                 )
               })}
-              
+
           </div>
           <div className="view-all">
-                <Link to="/players/goalkeepers">
-                  View All GoalKeepers →
-                </Link>
-              </div>
+            <Link to="/players/goalkeepers">
+              View All GoalKeepers →
+            </Link>
+          </div>
         </div>
 
         <div className="defenders-section" id="defenders-section">
@@ -132,10 +132,10 @@ function PlayersPage() {
             }
           </div>
           <div className="view-all">
-                <Link to="/players/defenders">
-                  View All Defenders →
-                </Link>
-              </div>
+            <Link to="/players/defenders">
+              View All Defenders →
+            </Link>
+          </div>
         </div>
 
 
@@ -170,13 +170,13 @@ function PlayersPage() {
                 )
               })
             }
-            
+
           </div>
           <div className="view-all">
-                <Link to="/players/midfielders">
-                  View All Midfielders →
-                </Link>
-              </div>
+            <Link to="/players/midfielders">
+              View All Midfielders →
+            </Link>
+          </div>
         </div>
 
 
@@ -216,10 +216,10 @@ function PlayersPage() {
 
           </div>
           <div className="view-all">
-                <Link to="/players/forwards">
-                  View All Forwards →
-                </Link>
-              </div>
+            <Link to="/players/forwards">
+              View All Forwards →
+            </Link>
+          </div>
         </div>
       </div>
     </div>

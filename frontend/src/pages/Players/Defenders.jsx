@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import api from "../../api/axios";
+import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
 
 function Defenders() {
 

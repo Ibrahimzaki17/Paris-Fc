@@ -1,6 +1,7 @@
 import api from "../../../api/axios";
 import formatMatchDate from "../../../formatDate";
 import { useEffect, useState } from "react";
+import SkeletonLoader from "../../../components/SkeletonLoader/SkeletonLoader";
 
 function CompletedMatches() {
   const [matches, setMatches] = useState([]);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import './FeaturedPlayers.css';
 import api from '../../../api/axios';
 import { NavLink } from 'react-router';
+import SkeletonLoader from '../../../components/SkeletonLoader/SkeletonLoader';
 
 function FeaturedPlayers() {
 
@@ -29,7 +30,7 @@ function FeaturedPlayers() {
   }, [])
 
   if (loading) {
-    return <p>Loading player profile...</p>;
+    return <SkeletonLoader variant="players-page" />;
   }
 
   if (error) {
@@ -50,7 +51,7 @@ function FeaturedPlayers() {
       <div className='players-container'>
         {players.slice(0, 3).map(player => {
           return (
-            
+
             <div key={player.id} className='player-card'>
               <div className='player-img'>
                 <img src={player.image} />
@@ -63,16 +64,16 @@ function FeaturedPlayers() {
                 </div>
               </div>
             </div>
-           
+
           )
         })}
-        
+
       </div>
       <div className='view-all-players-btn'>
         <NavLink to="/players">
-           <button>View All Players</button>
+          <button>View All Players</button>
         </NavLink>
-        
+
       </div>
     </div>
   );

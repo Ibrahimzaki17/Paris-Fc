@@ -2,6 +2,7 @@ import './UpComingMatches.css';
 import api from '../../../api/axios';
 import formatMatchDate from '../../../formatDate';
 import { useEffect, useState } from 'react';
+import SkeletonLoader from '../../../components/SkeletonLoader/SkeletonLoader';
 
 function UpComingMatches() {
 
@@ -31,7 +32,7 @@ function UpComingMatches() {
   },[]);
 
   if (loading) {
-    return <p>Loading player profile...</p>;
+    return <SkeletonLoader variant="match" count={8} />;
   }
 
   if (error) {
