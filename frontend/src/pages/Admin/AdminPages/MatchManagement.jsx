@@ -90,6 +90,7 @@ function MatchManagement() {
     return <div className="error-message">{error}</div>
   }
 
+
   const handleMatchChange = (e) => {
     const { name, value } = e.target;
 
@@ -97,7 +98,14 @@ function MatchManagement() {
       ...prev,
       [name]: value,
     }));
+
+    setValidationErrors((prev) =>
+      prev.filter((error) => error.field !== name)
+    );
+
+    setFormError("");
   };
+
 
   /*******************ADD MATCH******************** */
   function openAddMatch() {
@@ -105,6 +113,7 @@ function MatchManagement() {
   }
 
   //add match function
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -145,6 +154,7 @@ function MatchManagement() {
     }
 
     setFormError("");
+    setFormSuccess("");
 
     try {
       const formData = new FormData();
@@ -169,17 +179,28 @@ function MatchManagement() {
         formData.append("awayImage", awayImage);
       }
 
-      await api.post("/matches", formData);
+      // Create match
+      const response = await api.post("/matches", formData);
 
-      // Refresh matches
-      fetchMatches();
+      // Display success message
+      setFormSuccess(response.data.message || "Match created successfully!");
+
+      setFormError("");
+
+      // Refresh matches separately so refresh failure
+      // does not incorrectly report match creation failure.
+      try {
+        await fetchMatches();
+      } catch (refreshError) {
+        console.error("Match created, but refreshing the list failed:", refreshError);
+      }
 
       // Reset form
       setMatchForm({
         homeTeam: "",
         awayTeam: "",
         matchDate: "",
-        competition: "",
+        competition: "League",
         venue: "",
         status: "upcoming",
         homeScore: "",
@@ -188,14 +209,26 @@ function MatchManagement() {
 
       setHomeImage(null);
       setAwayImage(null);
+      setHomeImagePreview(null);
+      setAwayImagePreview(null);
 
-      // Close/reset form if your existing implementation does so
-      setShowAddForm(false);
+      // Close form after displaying success message
+      setTimeout(() => {
+        closeAddMatch();
+      }, 1500);
 
     } catch (error) {
-      setFormError(
-        error.response?.data?.message || "Failed to create match."
-      );
+      console.error("Create match error:", error);
+
+      const responseData = error.response?.data;
+
+      if (responseData?.errors && Array.isArray(responseData.errors)) {
+        setValidationErrors(responseData.errors);
+      } else {
+        setFormError(
+          responseData?.message || "Failed to create match."
+        );
+      }
     }
   };
 

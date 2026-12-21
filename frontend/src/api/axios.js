@@ -2,7 +2,8 @@ import axios from "axios";
 
 //create the custom instance
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api', // for deployement
+    // baseURL: 'http://localhost:3000/api', // for testing
     timeout: 10000,
     headers: {
       //  'Content-Type': 'application/json', => this one stops images to load 
