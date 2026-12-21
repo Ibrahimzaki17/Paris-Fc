@@ -42,6 +42,43 @@ function SkeletonLoader({ variant = "match", count = 6 }) {
     </div>
   );
 
+  //news skeleton
+  const NewsSkeleton = () => (
+    <div className="skeleton-news-card">
+      <div className="skeleton-news-image shimmer"></div>
+
+      <div className="skeleton-news-content">
+        <div className="skeleton-line skeleton-news-title shimmer"></div>
+
+        <div className="skeleton-line skeleton-news-description shimmer"></div>
+        <div className="skeleton-line skeleton-news-description shimmer"></div>
+        <div className="skeleton-line skeleton-news-description short shimmer"></div>
+
+        <div className="skeleton-line skeleton-news-date shimmer"></div>
+      </div>
+    </div>
+  );
+
+  //coach skeleton
+  const CoachSkeleton = ({ assistant = false }) => (
+    <div className={`skeleton-coach-card ${assistant ? "assistant" : "head"}`}>
+      <div className="skeleton-coach-image shimmer"></div>
+
+      <div className="skeleton-coach-details">
+        <div className="skeleton-line skeleton-coach-name shimmer"></div>
+        <div className="skeleton-line skeleton-coach-position shimmer"></div>
+
+        {!assistant && (
+          <>
+            <div className="skeleton-line skeleton-coach-description shimmer"></div>
+            <div className="skeleton-line skeleton-coach-description shimmer"></div>
+            <div className="skeleton-line skeleton-coach-description short shimmer"></div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
   // Main players page skeleton
   if (variant === "players-page") {
     const sections = [
@@ -111,6 +148,52 @@ function SkeletonLoader({ variant = "match", count = 6 }) {
           ))}
         </div>
 
+      </div>
+    );
+  }
+
+  if (variant === "news") {
+    return (
+      <div className="news-section skeleton-news">
+        <div className="news-title">
+          <div className="skeleton-heading shimmer"></div>
+        </div>
+
+        <div className="recent-announcements skeleton-news-container">
+          {Array.from({ length: count }).map((_, index) => (
+            <NewsSkeleton key={index} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === "coaches") {
+    return (
+      <div className="coach-section skeleton-coaches">
+        <div className="section-title">
+          <div className="skeleton-heading shimmer"></div>
+        </div>
+
+        <div className="head-coach-section">
+          <div className="skeleton-coach-subheading shimmer"></div>
+          <CoachSkeleton />
+        </div>
+
+        <div className="assistant-coach-section">
+          <div className="skeleton-coach-subheading shimmer"></div>
+
+          <div className="assistant-coaches-container">
+            {Array.from({ length: count }).map((_, index) => (
+              <CoachSkeleton key={index} assistant />
+            ))}
+          </div>
+        </div>
+
+        <div className="philosophy-section">
+          <div className="skeleton-philosophy-title shimmer"></div>
+          <div className="skeleton-philosophy-text shimmer"></div>
+        </div>
       </div>
     );
   }

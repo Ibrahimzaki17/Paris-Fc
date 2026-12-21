@@ -21,7 +21,8 @@
 }
 
 
-.news-container {
+.news-container,
+.recent-announcements {
   display: flex;
 
   justify-content: center;

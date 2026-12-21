@@ -35,6 +35,55 @@ const createMatch = async (req, res) => {
     // Use the date already validated by validateMatch middleware
     const parsedDate = req.matchDate;
 
+    // Determine match status
+    const status = req.body.status || "upcoming";
+
+    const allowedStatuses = ["upcoming", "completed", "postponed"];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        message: "Invalid match status.",
+      });
+    }
+
+    // Upcoming and postponed matches cannot have past dates
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (status !== "completed" && parsedDate < today) {
+      return res.status(400).json({
+        message: "Upcoming or postponed matches cannot have a past date.",
+      });
+    }
+
+    // Default values for matches that are not completed
+    let homeScore = 0;
+    let awayScore = 0;
+    let result = "pending";
+
+    // Validate scores and calculate result for completed matches
+    if (status === "completed") {
+      homeScore = Number(req.body.homeScore);
+      awayScore = Number(req.body.awayScore);
+
+      if (
+        req.body.homeScore === undefined ||
+        req.body.awayScore === undefined ||
+        String(req.body.homeScore).trim() === "" ||
+        String(req.body.awayScore).trim() === "" ||
+        !Number.isInteger(homeScore) ||
+        !Number.isInteger(awayScore) ||
+        homeScore < 0 ||
+        awayScore < 0
+      ) {
+        return res.status(400).json({
+          message: "Please provide valid, non-negative scores for a completed match.",
+        });
+      }
+
+      result = calculateResult(homeScore, awayScore);
+    }
+
     // Get uploaded image files
     const homeFile = req.files?.homeImage?.[0];
     const awayFile = req.files?.awayImage?.[0];
@@ -61,12 +110,12 @@ const createMatch = async (req, res) => {
       matchDate: parsedDate,
       venue: venue.trim(),
       competition,
-      status: "upcoming",
-      homeScore: 0,
-      awayScore: 0,
+      status,
+      homeScore,
+      awayScore,
       homeImage,
       awayImage,
-      result: "pending",
+      result,
     });
 
     return res.status(201).json({
@@ -88,7 +137,6 @@ const createMatch = async (req, res) => {
     });
 
   } catch (error) {
-
     // Collect uploaded Cloudinary image public IDs
     const uploadedImages = [
       req.files?.homeImage?.[0]?.filename,
@@ -115,7 +163,6 @@ const createMatch = async (req, res) => {
     });
   }
 };
-
 
 
 //get all matches

@@ -326,3 +326,193 @@
   }
 
 }
+
+
+/* =========================
+   NEWS SKELETON
+========================= */
+
+.skeleton-news {
+  background-color: #0e1119;
+}
+
+.skeleton-news .skeleton-heading {
+  background: #374151;
+}
+
+.skeleton-news-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 30px;
+}
+
+.skeleton-news-card {
+  width: 300px;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.skeleton-news-image {
+  width: 100%;
+  height: 220px;
+}
+
+.skeleton-news-content {
+  padding: 15px 10px;
+}
+
+.skeleton-news-title {
+  width: 85%;
+  height: 18px;
+  margin-bottom: 20px;
+}
+
+.skeleton-news-description {
+  width: 100%;
+  height: 12px;
+  margin-bottom: 12px;
+}
+
+.skeleton-news-description.short {
+  width: 65%;
+}
+
+.skeleton-news-date {
+  width: 45%;
+  height: 13px;
+  margin-top: 20px;
+}
+
+/* =========================
+   COACHES SKELETON
+========================= */
+
+.skeleton-coaches .skeleton-heading {
+  background: #e2e8f0;
+}
+
+.skeleton-coach-subheading {
+  width: 180px;
+  height: 25px;
+  border-radius: 5px;
+  margin-bottom: 25px;
+}
+
+.skeleton-coach-card {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  background: white;
+  padding: 25px;
+  border-left: 6px solid #e2e8f0;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.skeleton-coach-card.assistant {
+  gap: 25px;
+  padding: 20px;
+  border-left-width: 5px;
+}
+
+.skeleton-coach-image {
+  width: 220px;
+  height: 220px;
+  flex-shrink: 0;
+}
+
+.skeleton-coach-card.assistant .skeleton-coach-image {
+  width: 140px;
+  height: 140px;
+}
+
+.skeleton-coach-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.skeleton-coach-name {
+  width: 45%;
+  height: 22px;
+  margin-bottom: 15px;
+}
+
+.skeleton-coach-position {
+  width: 30%;
+  height: 15px;
+  margin-bottom: 20px;
+}
+
+.skeleton-coach-description {
+  width: 90%;
+  height: 13px;
+  margin-bottom: 12px;
+}
+
+.skeleton-coach-description.short {
+  width: 60%;
+}
+
+.skeleton-coaches .assistant-coaches-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.skeleton-philosophy-title {
+  width: 230px;
+  height: 25px;
+  margin: 0 auto 20px;
+}
+
+.skeleton-philosophy-text {
+  width: 50%;
+  height: 15px;
+  margin: auto;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+  .skeleton-news {
+    padding: 60px 20px;
+  }
+
+  .skeleton-news-card {
+    width: 100%;
+    max-width: 350px;
+  }
+
+  .skeleton-coach-card,
+  .skeleton-coach-card.assistant {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .skeleton-coach-image,
+  .skeleton-coach-card.assistant .skeleton-coach-image {
+    width: 100%;
+    max-width: 300px;
+    height: 220px;
+  }
+
+  .skeleton-coach-details {
+    width: 100%;
+  }
+
+  .skeleton-coach-name,
+  .skeleton-coach-position,
+  .skeleton-coach-description,
+  .skeleton-coach-description.short {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .skeleton-philosophy-text {
+    width: 80%;
+  }
+}

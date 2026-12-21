@@ -1,10 +1,11 @@
+import Match from "../models/match.js";
 import { hasTeamConflict } from "../utils/match.utils.js";
 
 const validateMatch = async (req, res, next) => {
   try {
     const { homeTeam, awayTeam, matchDate } = req.body;
 
-    // Ensure team names are not empty
+    // Validate team names
     const home = homeTeam?.trim();
     const away = awayTeam?.trim();
 
@@ -14,14 +15,14 @@ const validateMatch = async (req, res, next) => {
       });
     }
 
-    // Teams cannot be the same
+    // Teams cannot play against themselves
     if (home.toLowerCase() === away.toLowerCase()) {
       return res.status(400).json({
         message: "A team cannot play against itself.",
       });
     }
 
-    // Validate match date
+    // Validate date
     const parsedDate = new Date(matchDate);
 
     if (Number.isNaN(parsedDate.getTime())) {
@@ -30,33 +31,63 @@ const validateMatch = async (req, res, next) => {
       });
     }
 
-    // Upcoming matches cannot be scheduled in the past
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    // Determine the effective match status
+    let status = req.body.status;
 
-    if (parsedDate < today) {
+    if (req.method === "POST") {
+      status = status || "upcoming";
+    } else if (req.method === "PUT" && !status) {
+      const existingMatch = await Match.findById(req.params.id);
+
+      if (!existingMatch) {
+        return res.status(404).json({
+          message: "Match not found.",
+        });
+      }
+
+      status = existingMatch.status;
+    }
+
+    // Validate status
+    const allowedStatuses = ["upcoming", "completed", "postponed"];
+
+    if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
-        message: "You cannot schedule an upcoming match in the past.",
+        message: "Invalid match status.",
       });
     }
 
-    // Check whether either team already has a match that day
-    const existingMatch = await hasTeamConflict(
+    // Upcoming and postponed matches cannot have past dates
+    if (status !== "completed") {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (parsedDate < today) {
+        return res.status(400).json({
+          message: "Upcoming or postponed matches cannot have a past date.",
+        });
+      }
+    }
+
+    // Check team conflicts, excluding the current match during editing
+    const existingConflict = await hasTeamConflict(
       home,
       away,
-      parsedDate
+      parsedDate,
+      req.params.id
     );
 
-    if (existingMatch) {
+    if (existingConflict) {
       return res.status(400).json({
         message: "One of these teams already has a match scheduled on this date.",
       });
     }
 
-    // Pass the validated values to the controller
+    // Pass validated values to the controller
     req.matchDate = parsedDate;
     req.body.homeTeam = home;
     req.body.awayTeam = away;
+    req.body.status = status;
 
     next();
 

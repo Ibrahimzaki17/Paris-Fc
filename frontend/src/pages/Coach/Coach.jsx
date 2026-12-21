@@ -1,6 +1,7 @@
 import "./Coach.css";
 import api from "../../api/axios";
 import { useEffect, useState } from "react";
+import SkeletonLoader from "../../components/SkeletonLoader/SkeletonLoader";
 
 function Coach() {
 
@@ -14,7 +15,7 @@ function Coach() {
       const response = await api.get('/public/coaches');
 
       setCoaches(response.data.coaches);
-      
+
     } catch (error) {
       setError(
         error.response?.data?.message || "Failed to load player profile"
@@ -26,10 +27,10 @@ function Coach() {
 
   useEffect(() => {
     fetchCoach();
-  },[])
+  }, [])
 
   if (loading) {
-    return <p>Loading Coaches...</p>;
+    return <SkeletonLoader variant="coaches" count={2} />;
   }
 
   if (error) {
@@ -50,24 +51,24 @@ function Coach() {
           <h2>Head Coach</h2>
         </span>
         {coaches
-         .filter(coach => coach.position === "Head Coach")
-         .map(coach => {
-          return(
-            <div key={coach.id} className="coach-card">
-              <img src={coach.image} />
-              <div className="details">
-                <h2>{coach.fullname}</h2>
-                <p>{coach.position}</p>
-                <p>
-                  Prefers possession-based football with high pressing and quick
-                  passing transitions.
-                </p>
+          .filter(coach => coach.position === "Head Coach")
+          .map(coach => {
+            return (
+              <div key={coach.id} className="coach-card">
+                <img src={coach.image} />
+                <div className="details">
+                  <h2>{coach.fullname}</h2>
+                  <p>{coach.position}</p>
+                  <p>
+                    Prefers possession-based football with high pressing and quick
+                    passing transitions.
+                  </p>
+                </div>
               </div>
-            </div>
-          )
-         })
+            )
+          })
         }
-        
+
       </div>
       <div className="assistant-coach-section">
         <span>
@@ -76,18 +77,18 @@ function Coach() {
 
         <div className="assistant-coach-card">
           {coaches
-           .filter(coach => coach.position === "Assistant Coach")
-           .map(coach => {
-            return(
-              <div key={coach.id} className="assistant-coach-card">
-                <img src={coach.image} />
-                <div className="coach-details">
-                  <h2>{coach.fullname}</h2>
-                  <p>{coach.position}</p>
+            .filter(coach => coach.position === "Assistant Coach")
+            .map(coach => {
+              return (
+                <div key={coach.id} className="assistant-coach-card">
+                  <img src={coach.image} />
+                  <div className="coach-details">
+                    <h2>{coach.fullname}</h2>
+                    <p>{coach.position}</p>
+                  </div>
                 </div>
-              </div>
-            )
-           })
+              )
+            })
           }
         </div>
       </div>

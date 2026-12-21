@@ -30,13 +30,18 @@ function MatchManagement() {
   const [totalMatches, setTotalMatches] = useState(0);
 
   //adding macthes states
+
   const [matchForm, setMatchForm] = useState({
     homeTeam: "",
     awayTeam: "",
     matchDate: "",
     competition: "",
-    venue: ""
-  })
+    venue: "",
+    status: "upcoming",
+    homeScore: "",
+    awayScore: "",
+  });
+
 
   //images
   const [homeImage, setHomeImage] = useState(null);
@@ -86,10 +91,12 @@ function MatchManagement() {
   }
 
   const handleMatchChange = (e) => {
-    setMatchForm({
-      ...matchForm,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setMatchForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   /*******************ADD MATCH******************** */
@@ -98,80 +105,100 @@ function MatchManagement() {
   }
 
   //add match function
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (matchForm.homeTeam.trim().toLowerCase() === matchForm.awayTeam.trim().toLowerCase()) {
+
+    if (
+      matchForm.homeTeam.trim().toLowerCase() ===
+      matchForm.awayTeam.trim().toLowerCase()
+    ) {
       setFormError("A team cannot play against itself.");
       return;
     }
 
-    if (matchForm.matchDate < today) {
-      setFormError("Match date cannot be in the past.");
+    // Only upcoming and postponed matches must not have past dates
+    if (
+      matchForm.status !== "completed" &&
+      matchForm.matchDate < today
+    ) {
+      setFormError("Upcoming or postponed matches cannot have a past date.");
       return;
     }
-    //prepare multipart data for file uploads
-    const formData = new FormData();
-    formData.append("homeTeam", matchForm.homeTeam);
-    formData.append("awayTeam", matchForm.awayTeam);
-    formData.append("matchDate", matchForm.matchDate);
-    formData.append("competition", matchForm.competition);
-    formData.append("venue", matchForm.venue);
-    if (homeImage) {
-      formData.append("homeImage", homeImage);
-    }
-    if (awayImage) {
-      formData.append("awayImage", awayImage);
-    }
 
-    // console.log("HOME IMAGE:", homeImage);
-    // console.log("AWAY IMAGE:", awayImage);
-    // console.log("FORM DATA:", [...formData.entries()]);
+    // Validate scores for completed matches
+    if (matchForm.status === "completed") {
+      const homeScore = Number(matchForm.homeScore);
+      const awayScore = Number(matchForm.awayScore);
 
-
-    try {
-      //post request
-      const response = await api.post("/matches", formData);
-      //success message
-      setFormError("");
-      setFormSuccess(response.data.message || "Match Created Successfully");
-
-      setTimeout(() => {
-        setAddMatch(false);
-        setMatchForm({
-          homeTeam: "",
-          awayTeam: "",
-          matchDate: "",
-          competition: "",
-          venue: ""
-        });
-        setHomeImage(null);
-        setAwayImage(null);
-        setFormError("");
-        setFormSuccess("");
-        setValidationErrors([]);
-
-        fetchMatches();
-        // fetchDashboardData();
-      }, 1500);
-
-
-    } catch (error) {
-      const data = error.response?.data;
-
-      if (data?.errors) {
-        // Validation middleware errors
-        setFormSuccess("");
-        setValidationErrors(data.errors);
-        setFormError("");
-      } else {
-        // Other errors like "User already exists"
-        setFormSuccess("");
-        setValidationErrors([]);
-        setFormError(data?.message || "Something went wrong.");
+      if (
+        matchForm.homeScore === "" ||
+        matchForm.awayScore === "" ||
+        !Number.isInteger(homeScore) ||
+        !Number.isInteger(awayScore) ||
+        homeScore < 0 ||
+        awayScore < 0
+      ) {
+        setFormError("Please enter valid, non-negative match scores.");
+        return;
       }
     }
 
-  }
+    setFormError("");
+
+    try {
+      const formData = new FormData();
+
+      formData.append("homeTeam", matchForm.homeTeam);
+      formData.append("awayTeam", matchForm.awayTeam);
+      formData.append("matchDate", matchForm.matchDate);
+      formData.append("competition", matchForm.competition);
+      formData.append("venue", matchForm.venue);
+      formData.append("status", matchForm.status);
+
+      if (matchForm.status === "completed") {
+        formData.append("homeScore", matchForm.homeScore);
+        formData.append("awayScore", matchForm.awayScore);
+      }
+
+      if (homeImage) {
+        formData.append("homeImage", homeImage);
+      }
+
+      if (awayImage) {
+        formData.append("awayImage", awayImage);
+      }
+
+      await api.post("/matches", formData);
+
+      // Refresh matches
+      fetchMatches();
+
+      // Reset form
+      setMatchForm({
+        homeTeam: "",
+        awayTeam: "",
+        matchDate: "",
+        competition: "",
+        venue: "",
+        status: "upcoming",
+        homeScore: "",
+        awayScore: "",
+      });
+
+      setHomeImage(null);
+      setAwayImage(null);
+
+      // Close/reset form if your existing implementation does so
+      setShowAddForm(false);
+
+    } catch (error) {
+      setFormError(
+        error.response?.data?.message || "Failed to create match."
+      );
+    }
+  };
+
 
   const closeAddMatch = () => {
     setAddMatch(false);
@@ -375,6 +402,7 @@ function MatchManagement() {
         <h2>MATCH MANAGEMENT</h2>
       </span>
 
+
       {addMatch && (
         <div className="delete-overlay">
           <div className="add-coach">
@@ -387,7 +415,9 @@ function MatchManagement() {
                 name="homeTeam"
                 value={matchForm.homeTeam}
                 onChange={handleMatchChange}
+                required
               />
+
               {validationErrors.find((err) => err.field === "homeTeam") && (
                 <p className="form-error">
                   {
@@ -400,7 +430,7 @@ function MatchManagement() {
               <label>Home Team Image</label>
               <input
                 type="file"
-                accept="images/*"
+                accept="image/*"
                 name="homeImage"
                 onChange={(e) => {
                   const file = e.target.files[0];
@@ -411,22 +441,24 @@ function MatchManagement() {
                   }
                 }}
               />
+
               <div className="image-preview">
                 {homeImagePreview && (
-                  <img src={homeImagePreview} alt="away image preview" />
+                  <img src={homeImagePreview} alt="Home team image preview" />
                 )}
               </div>
 
-
-              {/* Away team name and image */}
+              {/* Away Team Name and Image */}
               <label>Away Team Name</label>
               <input
                 type="text"
-                placeholder="Enter away Team Name"
+                placeholder="Enter Away Team Name"
                 name="awayTeam"
                 value={matchForm.awayTeam}
                 onChange={handleMatchChange}
+                required
               />
+
               {validationErrors.find((err) => err.field === "awayTeam") && (
                 <p className="form-error">
                   {
@@ -439,7 +471,7 @@ function MatchManagement() {
               <label>Away Team Image</label>
               <input
                 type="file"
-                accept="images/*"
+                accept="image/*"
                 name="awayImage"
                 onChange={(e) => {
                   const file = e.target.files[0];
@@ -450,23 +482,24 @@ function MatchManagement() {
                   }
                 }}
               />
+
               <div className="image-preview">
                 {awayImagePreview && (
-                  <img src={awayImagePreview} alt="home image preview" />
+                  <img src={awayImagePreview} alt="Away team image preview" />
                 )}
               </div>
 
-
-              {/* Date */}
+              {/* Match Date */}
               <label>Date</label>
               <input
                 type="date"
                 name="matchDate"
-                min={today}
+                min={matchForm.status === "completed" ? undefined : today}
                 value={matchForm.matchDate}
                 onChange={handleMatchChange}
                 required
               />
+
               {validationErrors.find((err) => err.field === "matchDate") && (
                 <p className="form-error">
                   {
@@ -479,16 +512,16 @@ function MatchManagement() {
               {/* Competition */}
               <label>Match Type</label>
               <select
-                type="text"
-                placeholder="Enter Match Type"
                 name="competition"
                 value={matchForm.competition}
                 onChange={handleMatchChange}
+                required
               >
                 <option value="League">League</option>
                 <option value="Friendly">Friendly</option>
                 <option value="Cup">Cup</option>
               </select>
+
               {validationErrors.find((err) => err.field === "competition") && (
                 <p className="form-error">
                   {
@@ -502,11 +535,13 @@ function MatchManagement() {
               <label>Venue</label>
               <input
                 type="text"
-                placeholder="Enter venue "
+                placeholder="Enter venue"
                 name="venue"
                 value={matchForm.venue}
                 onChange={handleMatchChange}
+                required
               />
+
               {validationErrors.find((err) => err.field === "venue") && (
                 <p className="form-error">
                   {
@@ -516,20 +551,70 @@ function MatchManagement() {
                 </p>
               )}
 
+              {/* Match Status */}
+              <label>Match Status</label>
+              <select
+                name="status"
+                value={matchForm.status}
+                onChange={handleMatchChange}
+                required
+              >
+                <option value="upcoming">Upcoming</option>
+                <option value="completed">Completed</option>
+                <option value="postponed">Postponed</option>
+              </select>
+
+              {/* Scores - Only visible for completed matches */}
+              {matchForm.status === "completed" && (
+                <div className="score-inputs">
+                  <div>
+                    <label>Home Team Score</label>
+                    <input
+                      type="number"
+                      name="homeScore"
+                      min="0"
+                      step="1"
+                      placeholder="Home score"
+                      value={matchForm.homeScore}
+                      onChange={handleMatchChange}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label>Away Team Score</label>
+                    <input
+                      type="number"
+                      name="awayScore"
+                      min="0"
+                      step="1"
+                      placeholder="Away score"
+                      value={matchForm.awayScore}
+                      onChange={handleMatchChange}
+                      required
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Success and Error Messages */}
               <div>
                 {formSuccess && <p className="success">{formSuccess}</p>}
-
                 {formError && <p className="form-error">{formError}</p>}
               </div>
 
+              {/* Buttons */}
               <div className="pagination">
                 <button type="submit">Add New Match</button>
-                <button type="button" onClick={closeAddMatch} >Cancel</button>
+                <button type="button" onClick={closeAddMatch}>
+                  Cancel
+                </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
 
       {editMatch && (
         <div className="edit-overlay">

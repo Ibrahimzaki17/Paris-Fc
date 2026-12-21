@@ -1,6 +1,7 @@
 import './Contacts.css'
 import api from '../../api/axios';
 import { useState } from 'react';
+import MapSection from '../../components/MapSection/MapSection';
 
 function Contacts() {
 
@@ -144,9 +145,7 @@ function Contacts() {
            </div>
           
         </div>
-        <div className='map-section'>
-            <h2>map section</h2>
-        </div>
+        <MapSection />
       </div>
     );
 }
