@@ -11,7 +11,7 @@ function CompletedMatches() {
   const fetchCompletedMatches = async () => {
     try {
       const response = await api.get(
-        "/public/matches/completed?limit=8"
+        "/public/matches/completed?limit=20"
       );
 
       setMatches(response.data.matches);
